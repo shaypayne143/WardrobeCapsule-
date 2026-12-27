@@ -109,8 +109,8 @@ dialog form{padding:20px;display:grid;gap:16px}label,.lab{font-weight:600;font-s
 
 <script>
 {
-const VERSION='1.1';
-const LOG=[['1.1','27 December 2026','More kinds of clothes, a way to add your own kinds, and tags on clothes.'],['1.0','27 December 2026','First version: wardrobe with front and back photos, colours, outfits with tags, shopping list, settings, updates and backups.']];
+const VERSION='1.2';
+const LOG=[['1.2','27 December 2026','Faster saving: photos are now prepared while you fill in the details.'],['1.1','27 December 2026','More kinds of clothes, a way to add your own kinds, and tags on clothes.'],['1.0','27 December 2026','First version: wardrobe with front and back photos, colours, outfits with tags, shopping list, settings, updates and backups.']];
 const LOCAL=window.LOCAL,blobUrl=id=>LOCAL?LOCAL.url(id):'/_blob/'+encodeURIComponent(id); // LOCAL: the GitHub copy, see local.js
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S={ // garment drawings: [outline, detail]
@@ -221,27 +221,33 @@ $('sw').innerHTML=Object.entries(C).map(([n,c],k)=>`<label title="${n}"><input t
 const colour=()=>document.querySelector('[name=col]:checked')?.value||'Black',setR=(n,v)=>document.querySelectorAll(`[name=${n}]`).forEach(r=>r.checked=r.value===v);
 const SH={photo:'Front',back:'Back'};
 function shots(){$('shots').innerHTML=Object.entries(SH).filter(([k])=>k==='photo'||assets).map(([k,n])=>{const x=shot[k],src=x.url||(x.id?blobUrl(x.id):'');return `<div class="shot"><label><span class="pic ${src||k==='photo'?'':'no'}">${src?`<img src="${src}" alt="${n} photo">`:k==='photo'?draw(TY[$('type').value].s,colour()):'<span class="m">No photo</span>'}</span>${assets?`<input type="file" accept="image/*" data-k="${k}" aria-label="${src?'Change':'Add'} ${n.toLowerCase()} photo"><span class="cap">${src?n:'Add '+n.toLowerCase()+' photo'}</span>`:''}</label>${src?`<button type="button" data-rm="${k}" aria-label="Remove ${n.toLowerCase()} photo">×</button>`:''}</div>`}).join('')}
-const setShot=(k,o)=>{if(shot[k].url)URL.revokeObjectURL(shot[k].url);shot[k]=o;shots()};
+// a photo is shrunk and stored as soon as it is picked; one that never gets saved is removed again
+const drop=x=>{if(x.url)URL.revokeObjectURL(x.url);if(x.job&&!x.kept)x.job.then(id=>assets.delete(id)).catch(()=>{})},setShot=(k,o)=>{drop(shot[k]);shot[k]=o;shots()};
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close();return new Promise((ok,no)=>c.toBlob(z=>z?ok(z):no(Error()),'image/jpeg',.8))}
+const store=async x=>{if(!x.blob)throw{photo:true};return(await assets.upload(x.blob)).id};
 function prev(){const n=stat==='need';$('prw').hidden=$('lkw').hidden=!n;$('cn').textContent=colour();$('name').placeholder=`${colour()} ${TY[$('type').value].name.toLowerCase()}`;shots()}
 function logbox(){const i=cur&&byId(cur);$('log').hidden=!i||i.status==='need';if(!i)return;$('lt').textContent=wt(i);const n=wears(i).length;$('lc').textContent=i.price&&n?`${gbp(Math.round(i.price/n*100)/100)} per wear`:'';$('ltoday').textContent=wears(i).includes(day())?'Undo worn today':'Wear today'}
 let stat='have';
 const F=['type','name','shop','size','price','prio','link','notes'];
-function openItem(i={},draft){cur=i.id||null;for(const k in SH)if(shot[k].url)URL.revokeObjectURL(shot[k].url);shot={photo:{id:i.photo||''},back:{id:i.back||''}};$('fi').reset();$('dit').textContent=cur?(i.status==='need'?'Edit item':'Edit piece'):i.status==='need'?'Add to list':'Add a piece';const v={type:'tee',prio:2,colour:'Black',status:'have',...i,...draft};typeList(TY[v.type]?v.type:'other');newType(false);F.forEach(k=>{if(k!=='type')$(k).value=v[k]??''});IT.set(draft?.tags||tags(i));setR('col',C[v.colour]?v.colour:'Black');stat=v.status;$('del').hidden=!cur;$('save2').hidden=!!cur;$('fe').hidden=true;$('lday').max=day();prev();logbox();if(!$('di').open)$('di').showModal()}
+function openItem(i={},draft){cur=i.id||null;for(const k in SH)drop(shot[k]);shot={photo:{id:i.photo||''},back:{id:i.back||''}};$('fi').reset();$('dit').textContent=cur?(i.status==='need'?'Edit item':'Edit piece'):i.status==='need'?'Add to list':'Add a piece';const v={type:'tee',prio:2,colour:'Black',status:'have',...i,...draft};typeList(TY[v.type]?v.type:'other');newType(false);F.forEach(k=>{if(k!=='type')$(k).value=v[k]??''});IT.set(draft?.tags||tags(i));setR('col',C[v.colour]?v.colour:'Black');stat=v.status;$('del').hidden=!cur;$('save2').hidden=!!cur;$('fe').hidden=true;$('lday').max=day();prev();logbox();if(!$('di').open)$('di').showModal()}
 const vals=()=>({...Object.fromEntries(F.map(k=>[k,$(k).value])),colour:colour(),status:stat,tags:IT.list});
 $('fi').addEventListener('change',e=>{if(['type','col'].includes(e.target.name||e.target.id))prev()});
 $('shots').onclick=e=>{const b=e.target.closest('[data-rm]');if(b)setShot(b.dataset.rm,{id:''})};
-$('shots').onchange=async e=>{const f=e.target.files?.[0],key=e.target.dataset.k;if(!f)return;$('fe').hidden=true;try{const b=await createImageBitmap(f),k=Math.min(1,1000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));setShot(key,{blob,url:URL.createObjectURL(blob)})}catch{$('fe').textContent="That photo couldn't be opened. Try a JPG or PNG.";$('fe').hidden=false}e.target.value=''};
+$('shots').onchange=async e=>{const f=e.target.files?.[0],key=e.target.dataset.k;if(!f)return;$('fe').hidden=true;const x={url:URL.createObjectURL(f)};e.target.value='';
+ x.job=(async()=>{x.blob=await shrink(f);return store(x)})();setShot(key,x);
+ x.job.catch(()=>{if(x.blob||shot[key]!==x)return;x.kept=true;setShot(key,{id:''});$('fe').textContent="That photo couldn't be opened. Try a JPG or PNG.";$('fe').hidden=false})};
+$('di').addEventListener('close',()=>{for(const k in SH)drop(shot[k]);shot={photo:{},back:{}}});
 let busy=false;
 async function saveItem(more){if(busy)return;IT.flush();const v=vals(),p=v.price.trim().replace(/[£€$,\s]/g,''),err=m=>{$('fe').textContent=m;$('fe').hidden=false};
  if(p&&!(+p>=0&&isFinite(p)))return err('Write the price as a number, such as 45 or 29.99.');let link=v.link.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
  busy=true;$('save').disabled=$('save2').disabled=true;$('save').textContent='Saving…';const old=cur&&byId(cur),id=cur||crypto.randomUUID();
- try{const got={};for(const k in SH){const x=shot[k];if(x.blob&&!x.id)x.id=(await assets.upload(x.blob)).id;got[k]=x.id||''}
+ try{const mine={...shot},got={};await Promise.all(Object.keys(SH).map(async k=>{const x=mine[k];got[k]=!x.job?x.id||'':await x.job.catch(()=>x.job=store(x))}));
   const d={...v,name:v.name.trim(),shop:v.shop.trim(),size:v.size.trim(),notes:v.notes.trim(),link,price:p?+p:null,prio:+v.prio,...got};
   await write('items/'+id,r=>cur?r.update(d):r.set({...d,wears:[],created:Date.now()}));
-  for(const k in SH)if(old?.[k]&&old[k]!==got[k])assets?.delete(old[k]).catch(()=>{});
+  for(const k in SH)mine[k].kept=true;for(const k in SH)if(old?.[k]&&old[k]!==got[k])assets?.delete(old[k]).catch(()=>{});
   say(cur?'Changes saved':d.status==='need'?'Added to your shopping list':'Added to your wardrobe');
   if(more)openItem({type:v.type,status:v.status}),$('dit').textContent='Saved. Add another',$('di').scrollTop=0;else $('di').close()}
- catch(e){err(e?.code==='quota_exceeded'?'Storage is full. Delete some photos or pieces first.':e?.code==='unsupported_type'?e.message:"That didn't save. Check your connection and try again.")}
+ catch(e){err(e?.photo?"That photo couldn't be opened. Try a JPG or PNG.":e?.code==='quota_exceeded'?'Storage is full. Delete some photos or pieces first.':e?.code==='unsupported_type'?e.message:"That didn't save. Check your connection and try again.")}
  busy=false;$('save').disabled=$('save2').disabled=false;$('save').textContent='Save'}
 $('fi').onsubmit=e=>{e.preventDefault();saveItem()};$('save2').onclick=()=>saveItem(true);
 const strip=({id,...d})=>d;
@@ -321,7 +327,7 @@ async function start(d){draft=d&&(d.v||d.o)?d:null;route();render();if(LOCAL)che
  const dead=()=>{clearTimeout(timer);broken=true;note('The connection to your wardrobe was lost. Close this page and open it again.')};
  claude.use('assets').then(a=>{assets=a;if($('di').open)shots()},()=>{});
  db=await claude.use('db').catch(()=>null);if(!db){clearTimeout(timer);return off()}
- const got=(k,s)=>{if(!s.metadata.fromCache)live[k]=1;if(ok()){clearTimeout(timer);note('')}render();restore()};
+ const got=(k,s)=>{if(!s.metadata.fromCache)live[k]=1;if(ok()){clearTimeout(timer);note('')}clearTimeout(got.t);got.t=setTimeout(()=>{render();restore()})};
  const list=s=>s.docs.map(x=>({...x.data(),id:x.id}));
  db.collection('items').onSnapshot(s=>{items=list(s);got('items',s)},dead);
  db.collection('outfits').onSnapshot(s=>{fits=list(s).sort((a,b)=>(b.created||0)-(a.created||0));got('outfits',s)},dead);
