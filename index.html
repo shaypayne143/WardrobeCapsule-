@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>My capsule wardrobe</title>
+<meta name="claude:search" content="A capsule wardrobe tracker and digital closet. Add clothes with front and back photos, see them on a drawn clothes rail, see the balance of neutral and accent colours, build outfits, log what you wear and keep a shopping list with prices. Pink and red fashion look with garment drawings in each piece's colour.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f9b9d3">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<script src="local.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171114);--ink:light-dark(#1d1719,#fbeef3);--band:light-dark(#f9b9d3,#54183a);--soft:light-dark(#fdeaf2,#2a1c23);--mute:light-dark(#6b5a62,#c3a9b4);--rule:light-dark(#e6d3db,#46323c);--red:light-dark(#cf1f1a,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Rethink Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.02em}h2{font-size:24px;line-height:1.15;font-weight:800}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}.m{color:var(--mute)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+button,.b{font:600 16px/1.2 inherit;font-family:inherit;font-weight:600;font-size:16px;min-height:44px;padding:9px 18px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:inherit;cursor:pointer}
+.b1{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default}
+input,select,textarea{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5px solid var(--rule);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.g{display:block;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;overflow:visible}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="multi" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="24" height="24" fill="#f6cc35"/><rect width="8" height="24" fill="#d8262c"/><rect x="8" width="8" height="24" fill="#2f62e0"/></pattern></defs></svg>
+
+<style>
+.top{background:var(--band);padding-top:26px}
+#ttl{overflow-wrap:anywhere;flex:1}#setl{order:3;color:inherit;font-weight:600;text-decoration:none;padding:10px 14px;border-radius:99px;min-height:44px}#setl[aria-current]{background:var(--ink);color:var(--bg)}.top .row{flex-wrap:nowrap}nav{display:flex;gap:4px}nav a{color:inherit;text-decoration:none;font-weight:600;min-height:44px;padding:10px 14px;border-radius:99px}nav a[aria-current]{background:var(--ink);color:var(--bg)}
+#rail{display:flex;overflow-x:auto;margin-top:20px;padding:0 max(16px,4vw) 18px;position:relative;scrollbar-width:thin;background:linear-gradient(var(--ink),var(--ink)) 0 16px/100% 6px no-repeat}
+#rail button{flex:none;width:118px;margin-right:-26px;padding:0;border:0;border-radius:0;transition:transform .15s}#rail button:hover{transform:translateY(5px)}
+#rail button:first-child{margin-left:auto}#rail button:last-child{margin-right:auto}
+#floor{display:flex;gap:14px;overflow-x:auto;padding:0 max(16px,4vw) 14px;justify-content:safe center}#floor button{flex:none;width:66px;padding:0;border:0;border-radius:0}
+.stat{background:var(--soft)}.stat .w{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-block:14px}.stat b{display:block;font-size:28px;line-height:1.1;font-weight:800}
+@media(max-width:700px){nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--rule);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));justify-content:space-around}nav a{padding:10px;font-size:15px}.stat{font-size:14px;line-height:1.3}#rail button{width:104px}}
+</style>
+<header class="top"><div class="w"><div class="row sp"><h1 id="ttl">My wardrobe</h1><a href="#options" id="setl">Settings</a>
+<nav aria-label="Sections"><a href="#wardrobe">Wardrobe</a><a href="#colours">Colours</a><a href="#outfits">Outfits</a><a href="#shopping">Shopping</a></nav></div></div>
+<div id="rail" aria-label="Clothes rail"></div><div id="floor"></div></header>
+<div class="stat"><div class="w"><div><b id="s1">–</b>pieces you own</div><div><b id="s2">–</b>accent colours</div><div><b id="s3">–</b>on your shopping list</div></div></div>
+<p id="note" class="w" role="status" style="padding-block:14px;color:var(--red);font-weight:600" hidden></p>
+
+<style>
+main{padding-block:28px}.bar{display:grid;grid-template-columns:1fr 190px;gap:10px;margin:18px 0 12px}.chips{display:flex;gap:8px;overflow-x:auto;padding:3px 0 10px}.chips button{flex:none;border-color:var(--rule);padding:8px 14px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cf{gap:2px;align-items:center}.cf .dot{width:44px;height:44px;padding:0;border:0;display:grid;place-items:center}.cf .dot i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--mute)}.cf .dot[aria-pressed=true]{background:none}.cf .dot[aria-pressed=true] i{outline:3px solid var(--red);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:22px 14px;margin-top:10px}
+.pic{display:grid;place-items:center;aspect-ratio:1;width:100%;padding:0;border:0;border-radius:14px;background:var(--soft);overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover;display:block}.pic .g{width:68%}
+.cw{position:relative}.cw .flip{position:absolute;right:6px;bottom:6px;min-height:44px;padding:6px 12px;font-size:14px;background:var(--bg)}
+.card h3{font-size:16px;line-height:1.25;margin:9px 0 2px;overflow-wrap:anywhere}.card p{font-size:14px}.card .wear{width:100%;margin-top:8px;font-size:15px}.on{background:var(--band);border-color:var(--band)!important}
+.empty{background:var(--soft);border-radius:18px;padding:34px 22px;text-align:center;margin-top:18px}.empty p{max-width:46ch;margin:8px auto 18px}
+.big{font-size:32px;font-weight:800;line-height:1.1}.cbar{display:flex;height:56px;border-radius:14px;overflow:hidden;margin:16px 0 22px;border:1.5px solid var(--ink)}.sws{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 22px}.sws button{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-color:var(--rule)}.sws i{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--mute)}
+.set{display:grid;gap:22px;max-width:460px;margin-top:18px}.tick{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.tick input{width:26px;height:26px;min-height:0;margin:0;accent-color:var(--red);flex:none}#dz{display:grid;gap:12px;justify-items:start;margin-top:12px}#dz>div{background:var(--soft);border-radius:14px;padding:16px;width:100%}.danger{color:var(--red);border-color:var(--red)}
+.fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:24px 14px;margin-top:20px}.mos{display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:16px;overflow:hidden;padding:0;border:0;width:100%}.mos .pic{border-radius:0}.mos .pic[style] .g{width:36%}
+.shop{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1.5px solid var(--rule)}.shop a{color:var(--red);font-weight:600}.price{font-size:22px;font-weight:800}
+</style>
+<main class="w">
+<section id="v-wardrobe"><div class="row sp"><h2>Clothes I own</h2><button class="b1 add">Add a piece</button></div>
+<div id="wtools"><div class="bar"><input id="q" type="search" placeholder="Search" aria-label="Search clothes"><select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="most">Most worn</option><option value="least">Least worn</option><option value="old">Not worn lately</option></select></div><div class="chips" id="chips"></div><div class="chips cf" id="cf" role="group" aria-label="Filter by colour"></div></div><div id="wl"></div></section>
+<section id="v-colours" hidden><h2>Colours</h2><div id="pl" style="margin-top:14px"></div></section>
+<section id="v-outfits" hidden><div class="row sp"><h2>Outfits</h2><button class="b1" id="newfit">Build an outfit</button></div><div id="otools" hidden><div class="bar"><input id="oq" type="search" placeholder="Search" aria-label="Search outfits by name, tag or piece"><select id="osort" aria-label="Sort outfits"><option value="new">Newest first</option><option value="most">Most worn</option><option value="old">Not worn lately</option><option value="az">Name, A to Z</option></select></div><div class="chips" id="ochips"></div></div><div id="ol"></div></section>
+<section id="v-shopping" hidden><div class="row sp"><h2>Shopping list</h2><button class="b1" id="addneed">Add something I need</button></div><p id="tot" class="m" style="margin-top:6px"></p><div id="sl"></div></section>
+<section id="v-options" hidden><h2>Settings</h2><div class="set">
+<label>Wardrobe name<input id="sname" maxlength="40" autocomplete="off" placeholder="My wardrobe"></label>
+<label>Currency<select id="scur"><option value="£">£ Pound</option><option value="€">€ Euro</option><option value="$">$ Dollar</option></select></label>
+<label class="tick"><input id="srail" type="checkbox" checked>Show the clothes rail at the top</label>
+<div><h3>App version</h3><p id="sver" role="status"></p><button id="supd" style="margin-top:10px" hidden>Check for updates</button><details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;padding:8px 0">What's new</summary><div id="slog"></div></details></div>
+<div><h3>Your data</h3><p class="m" id="sinfo"></p><div class="row" id="sbak" style="margin-top:12px" hidden><button id="sexp">Save a backup</button><button id="simp">Restore a backup</button><input id="sfile" type="file" accept=".json,application/json" hidden></div><div id="dz"></div></div></div></section>
+</main>
+
+<style>
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:0;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto}dialog::backdrop{background:#1d1719a8}
+dialog form{padding:20px;display:grid;gap:16px}label,.lab{font-weight:600;font-size:15px;display:block}label input,label select,label textarea{margin-top:5px;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sw input{position:absolute;opacity:0;width:1px;min-height:0;height:1px;padding:0;margin:0}
+.sw{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.sw label{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}.sw i{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--mute)}.sw input:checked+i{outline:3px solid var(--red);outline-offset:2px}.sw input:focus-visible+i{outline:3px dashed var(--ink);outline-offset:2px}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:12px}.shot{position:relative}.shot label{cursor:pointer}.shot input{position:absolute;opacity:0;inset:0;width:100%;height:100%;padding:0;margin:0;cursor:pointer}.shot .pic{aspect-ratio:1.1}.shot .no{border:1.5px dashed var(--mute)}.shot label:focus-within .pic{outline:3px solid var(--red);outline-offset:2px}.shot .cap{display:block;margin-top:6px}.shot button{position:absolute;z-index:1;top:6px;right:6px;width:44px;height:44px;padding:0;background:var(--bg);font-size:22px;line-height:1}
+.foot{position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;border-top:1.5px solid var(--rule)}
+.log{background:var(--soft);border-radius:14px;padding:14px}
+.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;align-items:start;margin:6px 0 12px}.pk button{padding:0;border:0;border-radius:12px;font-size:13px;line-height:1.2;overflow-wrap:anywhere;font-weight:500;vertical-align:top;display:block}.pk [aria-pressed=true] .pic{outline:3px solid var(--red);outline-offset:-3px}.pk .pic{border-radius:12px;margin-bottom:4px}
+#tagpop{position:absolute;z-index:4;top:calc(100% + 6px);left:0;right:0;background:var(--bg);border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px #1d171933}#tagpop button{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;border-radius:0;text-align:left;padding:12px 14px;overflow-wrap:anywhere}#tagpop button+button{border-top:1.5px solid var(--rule)}#tagpop button:hover,#tagpop button:focus-visible{background:var(--soft);outline-offset:-3px}#tagpop span{font-weight:400}
+.strip{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:6px;align-items:center;overflow-x:auto;min-height:76px;padding:8px 0;border-block:1.5px solid var(--rule)}.strip button{flex:none;width:58px;padding:0;border:0;border-radius:10px}.strip .pic{border-radius:10px}#pk{min-height:240px}#pchips{padding-bottom:4px}
+#toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:92px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px)}#toast button{border-color:currentColor}#toast span{padding-block:8px}
+</style>
+<dialog id="di" aria-labelledby="dit"><form id="fi" novalidate>
+<div class="row sp"><h2 id="dit">Add a piece</h2><button type="button" class="x">Close</button></div>
+<div class="shots" id="shots"></div>
+<label>What is it?<select id="type"></select></label>
+<div><span class="lab">Main colour: <span id="cn"></span></span><div class="sw" id="sw"></div></div>
+<label>Name<input id="name" maxlength="80" autocomplete="off"></label>
+<div class="two"><label>Brand or shop<input id="shop" maxlength="60" autocomplete="off"></label><label>Size<input id="size" maxlength="20" autocomplete="off"></label></div>
+<div class="two"><label>Price (<span id="pcur">£</span>)<input id="price" inputmode="decimal" autocomplete="off"></label><label id="prw">Priority<select id="prio"><option value="1">Need soon</option><option value="2" selected>When I find it</option><option value="3">Nice to have</option></select></label></div>
+<label id="lkw">Link<input id="link" type="url" placeholder="https://" autocomplete="off"></label>
+<label>Notes<textarea id="notes" rows="2" maxlength="500"></textarea></label>
+<div class="log" id="log" hidden><p id="lt" style="font-weight:600"></p><p id="lc" class="m"></p><div class="row" style="margin-top:10px"><button type="button" id="ltoday"></button><input id="lday" type="date" aria-label="Another day you wore it" style="width:170px"><button type="button" id="ladd">Log this day</button></div></div>
+<p id="fe" role="alert" style="color:var(--red);font-weight:600" hidden></p>
+<div class="foot row"><button class="b1" id="save">Save</button><button type="button" id="save2">Save and add another</button><button type="button" id="del" hidden>Delete</button></div>
+</form></dialog>
+<dialog id="do" aria-labelledby="dot"><form id="fo" novalidate>
+<div class="row sp"><h2 id="dot">Build an outfit</h2><button type="button" class="x">Close</button></div>
+<label>Name<input id="oname" maxlength="80" autocomplete="off"></label>
+<div><label for="tagin">Tags</label><div class="chips" id="tagl" style="padding:6px 0 8px"></div><div class="two" id="tagw" style="grid-template-columns:1fr auto;position:relative"><input id="tagin" maxlength="60" placeholder="Type a tag" autocomplete="off" aria-controls="tagpop"><button type="button" id="tagadd">Add tag</button><div id="tagpop" role="group" aria-label="Matching tags" hidden></div></div></div>
+<div class="strip" id="strip" role="group" aria-label="Picked pieces"></div>
+<div class="two" style="grid-template-columns:1fr auto"><input id="pq" type="search" placeholder="Search your clothes" aria-label="Search your clothes" autocomplete="off"><button type="button" id="shuf">Shuffle</button></div><div class="chips" id="pchips"></div>
+<div id="pk"></div><p id="oe" role="alert" style="color:var(--red);font-weight:600" hidden></p>
+<div class="foot row"><button class="b1" id="osave">Save outfit</button><button type="button" id="odel" hidden>Delete</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+
+<script>
+{
+const VERSION='1.0';
+const LOG=[['1.0','27 December 2026','First version: wardrobe with front and back photos, colours, outfits with tags, shopping list, settings, updates and backups.']];
+const LOCAL=window.LOCAL,blobUrl=id=>LOCAL?LOCAL.url(id):'/_blob/'+encodeURIComponent(id); // LOCAL: the GitHub copy, see local.js
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const S={ // garment drawings: [outline, detail]
+tee:['M36 16Q50 27 64 16L88 28L80 47L70 42V90H30V42L20 47L12 28Z',''],
+vest:['M34 12Q36 32 50 32Q64 32 66 12H72Q71 34 78 42V90H22V42Q29 34 28 12Z',''],
+shirt:['M38 14L50 24L62 14L78 22L92 74L80 77L71 48V92H29V48L20 77L8 74L22 22Z','M50 24V92M38 14L42 30L50 24L58 30L62 14'],
+hoodie:['M32 20Q50 0 68 20L80 26L93 76L80 79L72 52V92H28V52L20 79L7 76L20 26Z','M32 20Q50 40 68 20M38 66H62L68 82H32ZM45 32V46M55 32V46'],
+knit:['M36 16Q50 26 64 16L79 23L93 76L80 79L71 50V92H29V50L20 79L7 76L21 23Z','M29 84H71M36 20Q50 32 64 20M40 84V92M50 84V92M60 84V92'],
+trousers:['M30 12H70L77 94H56L50 42L44 94H23Z','M29 20H71M50 20V42'],
+shorts:['M28 14H72L82 62H54L50 44L46 62H18Z','M27 23H73M50 23V44'],
+skirt:['M34 14H66L86 78Q50 90 14 78Z','M32 22H68M44 22L36 83M56 22L64 83'],
+dress:['M34 10Q50 32 66 10L65 40L86 90Q50 100 14 90L35 40Z','M35 40Q50 46 65 40'],
+jumpsuit:['M35 10Q50 30 65 10L70 42L76 95H56L50 60L44 95H24L30 42Z','M30 42H70'],
+jacket:['M36 14L50 18L64 14L80 22L94 74L81 78L73 50V86H27V50L19 78L6 74L20 22Z','M36 14L50 46L64 14M50 46V86M33 66H43M57 66H67'],
+coat:['M36 12L50 16L64 12L79 20L92 66L80 70L73 46L78 97H22L27 46L20 70L8 66L21 20Z','M36 12L50 42L64 12M50 42V97M32 64H42M58 64H68'],
+trainer:['M9 46Q20 54 34 42L56 57Q70 65 88 66Q95 72 93 84H7Q5 60 9 46Z','M7 76H93M40 47L34 55M47 52L41 60M54 57L48 65'],
+boot:['M26 12H58V50Q62 60 82 64Q92 70 91 88H26Z','M26 80H91M26 22H58'],
+smart:['M9 48Q26 58 44 50Q62 66 84 66Q95 70 93 80H40L36 76H28V86H10Q5 64 9 48Z','M58 58L52 70'],
+sandal:['M6 76Q30 70 50 74Q74 78 94 72V84H6Z','M18 74Q20 46 40 50L62 75M40 50L74 76'],
+bag:['M18 42H82L88 92H12Z','M34 52V32Q34 12 50 12Q66 12 66 32V52'],
+hat:['M14 62Q14 26 48 26Q80 28 80 60Q94 62 98 72Q80 76 62 66Q36 60 14 62Z','M48 26V20M48 26Q58 40 58 62'],
+scarf:['M30 14Q50 34 70 14L76 28L60 44L66 94H44L46 46L24 28Z','M44 86H66'],
+belt:['M4 42H96V58H4Z','M20 36H40V64H20ZM60 50H61M70 50H71M80 50H81'],
+jewel:['M50 66L60 76L50 90L40 76Z','M18 14Q18 62 50 66Q82 62 82 14']};
+const T=[['Tops','tee','T-shirt'],['Tops','vest','Vest or tank'],['Tops','shirt','Shirt or blouse'],['Tops','hoodie','Hoodie or sweatshirt'],['Tops','knit','Knitwear'],['Tops','stop','Statement top','tee'],
+['Bottoms','jeans','Jeans','trousers'],['Bottoms','smartt','Smart trousers','trousers'],['Bottoms','cargo','Cargo or relaxed trousers','trousers'],['Bottoms','jog','Joggers','trousers'],['Bottoms','shorts','Shorts'],['Bottoms','skirt','Skirt'],
+['One-pieces','dress','Dress'],['One-pieces','jumpsuit','Jumpsuit or co-ord'],
+['Layers','over','Overshirt','shirt'],['Layers','jacket','Casual jacket'],['Layers','blazer','Blazer','jacket'],['Layers','rain','Rain jacket','hoodie'],['Layers','coat','Winter coat'],
+['Shoes','trainer','Trainers'],['Shoes','boot','Boots'],['Shoes','smart','Smart shoes'],['Shoes','sandal','Sandals'],
+['Accessories','bag','Bag'],['Accessories','hat','Hat'],['Accessories','scarf','Scarf'],['Accessories','belt','Belt'],['Accessories','jewel','Jewellery'],['Accessories','other','Something else','bag']].map(([cat,id,name,s])=>({cat,id,name,s:s||id}));
+const TY=Object.fromEntries(T.map(t=>[t.id,t])),CATS=[...new Set(T.map(t=>t.cat))],ty=i=>TY[i.type]||TY.other;
+const C={Black:'#29272b',White:'#ffffff',Cream:'#f1e6cf',Grey:'#9a9aa0',Beige:'#d3b98f',Brown:'#7a4a2b',Khaki:'#7d7a4c',Green:'#2f7d4f',Navy:'#24326b',Denim:'#4a6b94',Blue:'#2f62e0','Light blue':'#a9cdf2',Purple:'#7b4fc4',Pink:'#ee6fa3',Red:'#d8262c',Burgundy:'#6e1730',Orange:'#f07b22',Yellow:'#f6cc35',Silver:'#c3c7cf',Multicolour:'url(#multi)'};
+const draw=(s,c,h)=>`<svg class="g" viewBox="${h?'0 -28 100 128':'0 0 100 100'}" aria-hidden="true">${h?'<path fill="none" d="M18 24L50 8L82 24M50 8V-6Q60 -10 57 -18Q52 -26 45 -18"/>':''}<path fill="${C[c]||C.Grey}" d="${S[s][0]}"/><path fill="none" ${['Black','Navy','Burgundy','Brown'].includes(c)?'style="stroke:#fff9"':'style="stroke:#1d1719b0"'} d="${S[s][1]}"/></svg>`;
+const pic=i=>i.photo?`<img src="${blobUrl(i.photo)}" alt="" loading="lazy">`:draw(ty(i).s,i.colour);
+const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const wears=i=>i.wears||[],last=i=>wears(i).reduce((a,b)=>a>b?a:b,''),fmt=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.slice(0,4)===day().slice(0,4)?undefined:'numeric'});
+const wt=i=>{const n=wears(i).length;return n?`Worn ${n} ${n>1?'times':'time'}, last ${last(i)===day()?'today':fmt(last(i))}`:'Not worn yet'};
+const gbp=n=>(cfg.currency||'£')+n.toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const bg=n=>n==='Multicolour'?'conic-gradient(#d8262c 33%,#2f62e0 33% 66%,#f6cc35 66%)':C[n];
+let cols=[],items=[],fits=[],db,assets,cat='All',cur=null,flip=new Set(),shot={photo:{},back:{}},ofit=null,sel=[];
+const live={items:0,outfits:0,settings:0},ok=()=>live.items&&live.outfits&&live.settings;
+let cfg={};
+const own=()=>items.filter(i=>i.status!=='need'),need=()=>items.filter(i=>i.status==='need'),byId=id=>items.find(i=>i.id===id);
+
+// one write at a time per document
+const Q={};
+const write=(path,f)=>Q[path]=(Q[path]||Promise.resolve()).catch(()=>{}).then(()=>f(db.doc(path)));
+const say=(m,undo)=>{const t=$('toast');t.hidden=false;t.firstChild.textContent=m;t.lastChild.hidden=!undo;t.lastChild.onclick=()=>{t.hidden=true;undo&&undo()};clearTimeout(say.t);say.t=setTimeout(()=>t.hidden=true,undo?8000:4000)};
+const fail=e=>say(e?.code==='quota_exceeded'?'Storage is full. Delete some photos or pieces first.':"That didn't save. Check your connection and try again.");
+const setWear=(kind,o,d,on)=>{const w=new Set(wears(o));on?w.add(d):w.delete(d);return write(kind+'/'+o.id,r=>r.update({wears:[...w].sort()}))};
+
+const VIEWS=['wardrobe','colours','outfits','shopping','options'];
+const route=()=>{const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'wardrobe';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('nav a,#setl').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+const empty=(h,p,b)=>`<div class="empty"><h2>${h}</h2><p class="m">${p}</p>${b||''}</div>`;
+const nameOf=i=>i.name||`${i.colour} ${ty(i).name.toLowerCase()}`;
+
+function rail(){const o=own(),h=o.filter(i=>!['Shoes','Accessories'].includes(ty(i).cat)).sort((a,b)=>T.indexOf(ty(a))-T.indexOf(ty(b))).slice(0,60),f=o.filter(i=>['Shoes','Accessories'].includes(ty(i).cat)).slice(0,40);
+ $('rail').innerHTML=h.length?h.map(i=>`<button data-i="${esc(i.id)}" aria-label="${esc(nameOf(i))}">${draw(ty(i).s,i.colour,1)}</button>`).join(''):Array(5).fill('<button class="add" aria-label="Add a piece"><svg class="g" viewBox="0 -28 100 100" aria-hidden="true"><path fill="none" stroke-width="3" d="M50 8L88 34H12ZM50 8V-6Q60 -10 57 -18Q52 -26 45 -18"/></svg></button>').join('');
+ $('floor').innerHTML=f.map(i=>`<button data-i="${esc(i.id)}" aria-label="${esc(nameOf(i))}">${draw(ty(i).s,i.colour)}</button>`).join('')}
+function wardrobe(){const o=own(),q=$('q').value.trim().toLowerCase(),s=$('sort').value;$('wtools').hidden=!o.length;
+ $('chips').innerHTML=['All',...CATS].map(c=>[c,c==='All'?o.length:o.filter(i=>ty(i).cat===c).length]).filter(([c,n])=>n||c===cat).map(([c,n])=>`<button data-c="${c}" aria-pressed="${c===cat}">${c} ${n}</button>`).join('');
+ const has=Object.keys(C).filter(c=>o.some(i=>i.colour===c));if(ok())cols=cols.filter(c=>has.includes(c));
+ $('cf').innerHTML=has.map(c=>`<button class="dot" data-f="${c}" title="${c}" aria-label="${c}" aria-pressed="${cols.includes(c)}"><i style="background:${bg(c)}"></i></button>`).join('')+(cols.length?'<button data-f="" style="margin-left:8px">Clear colours</button>':'');
+ const l=o.filter(i=>(cat==='All'||ty(i).cat===cat)&&(!cols.length||cols.includes(i.colour))&&(!q||[nameOf(i),i.colour,i.shop,i.notes,ty(i).name].join(' ').toLowerCase().includes(q)));
+ l.sort((a,b)=>(s==='most'?wears(b).length-wears(a).length:s==='least'?wears(a).length-wears(b).length:s==='old'?last(a).localeCompare(last(b)):0)||(b.created||0)-(a.created||0));
+ $('wl').innerHTML=!ok()?(broken?'':'<p class="m" style="padding:30px 0">Opening your wardrobe…</p>'):!o.length?empty('Your rail is empty','Start with what you wear most. Add one piece at a time and it will hang on the rail above.','<button class="b1 add">Add your first piece</button>'):!l.length?empty('Nothing matches','Try another word, category or colour.'):'<div class="grid">'+l.map(i=>{const t=wears(i).includes(day());return `<article class="card"><div class="cw"><button class="pic" data-i="${esc(i.id)}" aria-label="Edit ${esc(nameOf(i))}">${i.back&&flip.has(i.id)?pic({...i,photo:i.back}):pic(i)}</button>${i.back?`<button class="flip" data-b="${esc(i.id)}">${flip.has(i.id)?'See front':'See back'}</button>`:''}</div><h3>${esc(nameOf(i))}</h3><p class="m">${wt(i)}</p><button class="wear ${t?'on':''}" data-w="${esc(i.id)}" aria-pressed="${t}">${t?'Worn today':'Wear today'}</button></article>`}).join('')+'</div>'}
+const NEU=['Black','White','Cream','Grey','Navy','Beige','Denim'],neu=()=>cfg.neutrals||NEU,accent=o=>o.length?Math.round(o.filter(i=>!neu().includes(i.colour)).length/o.length*100):0;
+const setCfg=o=>write('settings/plan',async r=>(await r.get()).exists?r.update(o):r.set(o)).catch(fail);
+function colours(){const el=$('pl'),o=own();if(!ok())return el.innerHTML='';if(!o.length)return el.innerHTML=empty('No colours yet','Add clothes to your wardrobe and their colours will show up here.','<button class="b1 add">Add a piece</button>');
+ const N=neu(),c=Object.keys(C).map(n=>[n,o.filter(i=>i.colour===n).length]).filter(x=>x[1]).sort((a,b)=>N.includes(b[0])-N.includes(a[0])||b[1]-a[1]),pc=accent(o),lim=cfg.accent??20,g=k=>c.filter(x=>N.includes(x[0])===k).map(([n,m])=>`<button data-neu="${n}" aria-label="Move ${n} to ${k?'accents':'neutrals'}"><i style="background:${bg(n)}"></i>${n} ${m}</button>`).join('')||'<span class="m">None</span>';
+ el.innerHTML=`<p class="big">${pc}% accent colours</p><p class="m">${pc>lim?`Over your ${lim}% limit, so make your next pieces neutral.`:`Within your ${lim}% limit.`}</p><div class="cbar" aria-hidden="true">${c.map(([n,m])=>`<span style="flex:${m};background:${bg(n)}"></span>`).join('')}</div><p class="m">Tap a colour to move it to the other group.</p><h3 style="margin-top:14px">Neutrals</h3><div class="sws">${g(true)}</div><h3>Accents</h3><div class="sws">${g(false)}</div><label style="max-width:260px">Accent limit<select id="acc">${[20,35,50,100].map(n=>`<option value="${n}" ${n===lim?'selected':''}>${n===100?'No limit':n+'%'}</option>`).join('')}</select></label>`}
+$('pl').addEventListener('change',e=>{if(e.target.id==='acc')setCfg({accent:+e.target.value})});
+let etag=false,ocat=[],pcat='Tops',otags=[];
+const hit=(i,q)=>q.toLowerCase().split(/\s+/).every(w=>[nameOf(i),i.colour,i.shop,i.notes,ty(i).name].join(' ').toLowerCase().includes(w)),same=(a,b)=>a.toLowerCase()===b.toLowerCase(),tags=f=>Array.isArray(f.tags)?f.tags:(f.occ||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1).toLowerCase()),allTags=()=>[...new Set(fits.flatMap(tags))].sort((a,b)=>a.localeCompare(b));
+function outfits(){$('newfit').hidden=own().length<2;$('otools').hidden=!ok()||!fits.length;
+ const tg=allTags();if(ok())ocat=ocat.filter(t=>tg.includes(t));const inn=f=>ocat.every(t=>tags(f).includes(t)),x=$('ochips').scrollLeft;
+ if(!tg.length)etag=false;if(etag)ocat=[];
+ $('ochips').innerHTML=etag?tg.map(t=>`<button data-dt="${esc(t)}" aria-label="Delete tag ${esc(t)} from all outfits">${esc(t)}<span aria-hidden="true" style="margin-left:8px;font-size:20px;line-height:0;vertical-align:-1px">×</span></button>`).join('')+'<button class="b1" data-et="1">Done</button>':tg.length?`<button data-oc="" aria-pressed="${!ocat.length}">All ${fits.length}</button>`+tg.map(t=>`<button data-oc="${esc(t)}" aria-pressed="${ocat.includes(t)}">${esc(t)} ${fits.filter(f=>tags(f).includes(t)).length}</button>`).join('')+'<button data-et="1">Edit tags</button>':'';$('ochips').scrollLeft=x;
+ const q=$('oq').value.trim(),so=$('osort').value,shown=fits.filter(f=>inn(f)&&(!q||(f.name+' '+tags(f).join(' ')).toLowerCase().includes(q.toLowerCase())||(f.items||[]).map(byId).some(i=>i&&hit(i,q)))).sort((a,b)=>(so==='most'?wears(b).length-wears(a).length:so==='old'?last(a).localeCompare(last(b)):so==='az'?a.name.localeCompare(b.name):0)||(b.created||0)-(a.created||0));
+ $('ol').innerHTML=!ok()?'':!fits.length?(own().length<2?empty('Add a few clothes first','Once you own at least two pieces here, you can combine them into looks.','<button class="b1 add">Add a piece</button>'):empty('No outfits yet','Pick pieces you own, or shuffle until something works.','<button class="b1" id="newfit2">Build an outfit</button>')):!shown.length?empty('No outfits match','Try another word, or tap All to clear your tags.'):'<div class="fits">'+shown.map(f=>{const p=(f.items||[]).map(byId).filter(Boolean),t=wears(f).includes(day());return `<article class="card"><button class="mos" data-o="${esc(f.id)}" aria-label="Edit ${esc(f.name)}">${p.slice(0,4).map((i,k,a)=>`<span class="pic" ${a.length===3&&!k||a.length===1?'style="grid-column:1/3;aspect-ratio:2"':''}>${pic(i)}</span>`).join('')||'<span class="pic" style="grid-column:1/3">No pieces left</span>'}</button><h3>${esc(f.name)}</h3><p class="m">${tags(f).length?esc(tags(f).join(', '))+'. ':''}${p.length} pieces. ${wt(f)}</p><button class="wear ${t?'on':''}" data-ow="${esc(f.id)}" aria-pressed="${t}">${t?'Worn today':'Wear today'}</button></article>`}).join('')+'</div>'}
+function shopping(){const l=need().sort((a,b)=>(a.prio||2)-(b.prio||2)||(b.created||0)-(a.created||0)),pr=l.filter(i=>i.price!=null),P={1:'Need soon',2:'When I find it',3:'Nice to have'};
+ $('tot').textContent=pr.length?`${gbp(pr.reduce((a,i)=>a+i.price,0))} for ${pr.length===l.length?'everything':`the ${pr.length} of ${l.length} with a price`}`:'';
+ $('sl').innerHTML=!ok()?'':!l.length?empty('Nothing on your list','When you spot something you need, add it here with a price and a link.','<button class="b1" id="addneed2">Add something I need</button>'):l.map(i=>`<div class="shop"><button class="pic" data-i="${esc(i.id)}" aria-label="Edit ${esc(nameOf(i))}">${pic(i)}</button><div><div class="row sp"><h3>${esc(nameOf(i))}</h3>${i.price!=null?`<span class="price">${gbp(i.price)}</span>`:''}</div><p class="m">${P[i.prio||2]}${i.shop?', '+esc(i.shop):''}${i.size?', size '+esc(i.size):''}</p><div class="row" style="margin-top:8px"><button data-got="${esc(i.id)}">Bought it</button>${/^https?:\/\//i.test(i.link||'')?`<a href="${esc(i.link)}" target="_blank" rel="noopener">View in shop</a>`:''}</div></div></div>`).join('')}
+let broken=false;
+function render(){options();rail();wardrobe();colours();outfits();shopping();const k=ok();$('s1').textContent=k?own().length:'–';$('s2').textContent=k?accent(own())+'%':'–';$('s3').textContent=k?need().length:'–';document.querySelectorAll('.add,#addneed,#newfit').forEach(b=>b.disabled=!k);if($('di').open)logbox()}
+
+// piece form
+$('type').innerHTML=CATS.map(c=>`<optgroup label="${c}">${T.filter(t=>t.cat===c).map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</optgroup>`).join('');
+$('sw').innerHTML=Object.entries(C).map(([n,c],k)=>`<label title="${n}"><input type="radio" name="col" id="col${k}" value="${n}" aria-label="${n}"><i style="background:${n==='Multicolour'?'conic-gradient(#d8262c 33%,#2f62e0 33% 66%,#f6cc35 66%)':c}"></i></label>`).join('');
+const colour=()=>document.querySelector('[name=col]:checked')?.value||'Black',setR=(n,v)=>document.querySelectorAll(`[name=${n}]`).forEach(r=>r.checked=r.value===v);
+const SH={photo:'Front',back:'Back'};
+function shots(){$('shots').innerHTML=Object.entries(SH).filter(([k])=>k==='photo'||assets).map(([k,n])=>{const x=shot[k],src=x.url||(x.id?blobUrl(x.id):'');return `<div class="shot"><label><span class="pic ${src||k==='photo'?'':'no'}">${src?`<img src="${src}" alt="${n} photo">`:k==='photo'?draw(TY[$('type').value].s,colour()):'<span class="m">No photo</span>'}</span>${assets?`<input type="file" accept="image/*" data-k="${k}" aria-label="${src?'Change':'Add'} ${n.toLowerCase()} photo"><span class="cap">${src?n:'Add '+n.toLowerCase()+' photo'}</span>`:''}</label>${src?`<button type="button" data-rm="${k}" aria-label="Remove ${n.toLowerCase()} photo">×</button>`:''}</div>`}).join('')}
+const setShot=(k,o)=>{if(shot[k].url)URL.revokeObjectURL(shot[k].url);shot[k]=o;shots()};
+function prev(){const n=stat==='need';$('prw').hidden=$('lkw').hidden=!n;$('cn').textContent=colour();$('name').placeholder=`${colour()} ${TY[$('type').value].name.toLowerCase()}`;shots()}
+function logbox(){const i=cur&&byId(cur);$('log').hidden=!i||i.status==='need';if(!i)return;$('lt').textContent=wt(i);const n=wears(i).length;$('lc').textContent=i.price&&n?`${gbp(Math.round(i.price/n*100)/100)} per wear`:'';$('ltoday').textContent=wears(i).includes(day())?'Undo worn today':'Wear today'}
+let stat='have';
+const F=['type','name','shop','size','price','prio','link','notes'];
+function openItem(i={},draft){cur=i.id||null;for(const k in SH)if(shot[k].url)URL.revokeObjectURL(shot[k].url);shot={photo:{id:i.photo||''},back:{id:i.back||''}};$('fi').reset();$('dit').textContent=cur?(i.status==='need'?'Edit item':'Edit piece'):i.status==='need'?'Add to list':'Add a piece';const v={type:'tee',prio:2,colour:'Black',status:'have',...i,...draft};F.forEach(k=>$(k).value=v[k]??'');setR('col',C[v.colour]?v.colour:'Black');stat=v.status;$('del').hidden=!cur;$('save2').hidden=!!cur;$('fe').hidden=true;$('lday').max=day();prev();logbox();if(!$('di').open)$('di').showModal()}
+const vals=()=>({...Object.fromEntries(F.map(k=>[k,$(k).value])),colour:colour(),status:stat});
+$('fi').addEventListener('change',e=>{if(['type','col'].includes(e.target.name||e.target.id))prev()});
+$('shots').onclick=e=>{const b=e.target.closest('[data-rm]');if(b)setShot(b.dataset.rm,{id:''})};
+$('shots').onchange=async e=>{const f=e.target.files?.[0],key=e.target.dataset.k;if(!f)return;$('fe').hidden=true;try{const b=await createImageBitmap(f),k=Math.min(1,1000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));setShot(key,{blob,url:URL.createObjectURL(blob)})}catch{$('fe').textContent="That photo couldn't be opened. Try a JPG or PNG.";$('fe').hidden=false}e.target.value=''};
+let busy=false;
+async function saveItem(more){if(busy)return;const v=vals(),p=v.price.trim().replace(/[£€$,\s]/g,''),err=m=>{$('fe').textContent=m;$('fe').hidden=false};
+ if(p&&!(+p>=0&&isFinite(p)))return err('Write the price as a number, such as 45 or 29.99.');let link=v.link.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
+ busy=true;$('save').disabled=$('save2').disabled=true;$('save').textContent='Saving…';const old=cur&&byId(cur),id=cur||crypto.randomUUID();
+ try{const got={};for(const k in SH){const x=shot[k];if(x.blob&&!x.id)x.id=(await assets.upload(x.blob)).id;got[k]=x.id||''}
+  const d={...v,name:v.name.trim(),shop:v.shop.trim(),size:v.size.trim(),notes:v.notes.trim(),link,price:p?+p:null,prio:+v.prio,...got};
+  await write('items/'+id,r=>cur?r.update(d):r.set({...d,wears:[],created:Date.now()}));
+  for(const k in SH)if(old?.[k]&&old[k]!==got[k])assets?.delete(old[k]).catch(()=>{});
+  say(cur?'Changes saved':d.status==='need'?'Added to your shopping list':'Added to your wardrobe');
+  if(more)openItem({type:v.type,status:v.status}),$('dit').textContent='Saved. Add another',$('di').scrollTop=0;else $('di').close()}
+ catch(e){err(e?.code==='quota_exceeded'?'Storage is full. Delete some photos or pieces first.':e?.code==='unsupported_type'?e.message:"That didn't save. Check your connection and try again.")}
+ busy=false;$('save').disabled=$('save2').disabled=false;$('save').textContent='Save'}
+$('fi').onsubmit=e=>{e.preventDefault();saveItem()};$('save2').onclick=()=>saveItem(true);
+const strip=({id,...d})=>d;
+async function remove(kind,o,label){try{await write(kind+'/'+o.id,r=>r.delete());let undone=false;say(label+' deleted',()=>{undone=true;write(kind+'/'+o.id,r=>r.set(strip(o))).catch(fail)});if(o.photo||o.back)setTimeout(()=>{if(!undone)[o.photo,o.back].filter(Boolean).forEach(p=>assets?.delete(p).catch(()=>{}))},9000)}catch(e){fail(e)}}
+$('del').onclick=()=>{const i=byId(cur);$('di').close();if(i)remove('items',i,nameOf(i))};
+$('ltoday').onclick=()=>{const i=byId(cur);setWear('items',i,day(),!wears(i).includes(day())).catch(fail)};
+$('ladd').onclick=()=>{const d=$('lday').value,i=byId(cur);if(d&&d<=day())setWear('items',i,d,true).then(()=>{$('lday').value='';say('Logged for '+fmt(d))},fail);else say('Pick a day up to today')};
+
+// outfit form
+function strip2(){$('strip').innerHTML=sel.map(byId).filter(Boolean).map(i=>`<button type="button" data-p="${esc(i.id)}" aria-label="Remove ${esc(nameOf(i))}"><span class="pic">${pic(i)}</span></button>`).join('')||'<span class="m">Tap pieces below to add them</span>';
+ const x=$('pchips').scrollLeft,q=$('pq').value.trim();$('pchips').innerHTML=CATS.filter(c=>own().some(i=>ty(i).cat===c)).map(c=>{const n=sel.filter(i=>byId(i)&&ty(byId(i)).cat===c).length;return `<button type="button" data-pc="${c}" aria-pressed="${!q&&c===pcat}">${c}${n?`, ${n} picked`:''}</button>`}).join('');$('pchips').scrollLeft=x}
+function picker(){strip2();const q=$('pq').value.trim(),l=own().filter(i=>q?hit(i,q):ty(i).cat===pcat).sort((a,b)=>T.indexOf(ty(a))-T.indexOf(ty(b))||nameOf(a).localeCompare(nameOf(b)));
+ $('pk').innerHTML=l.length?`<div class="pk">${l.map(i=>`<button type="button" data-p="${esc(i.id)}" aria-pressed="${sel.includes(i.id)}"><span class="pic">${pic(i)}</span>${esc(nameOf(i))}</button>`).join('')}</div>`:'<p class="m">Nothing matches that search.</p>'}
+const pick=i=>{sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];strip2();document.querySelectorAll('#pk [data-p]').forEach(b=>b.dataset.p===i&&b.setAttribute('aria-pressed',sel.includes(i)))};
+$('pq').oninput=picker;$('pq').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};$('oq').oninput=$('osort').onchange=outfits;
+const TX='<span aria-hidden="true" style="margin-left:8px;font-size:20px;line-height:0;vertical-align:-1px">×</span>';
+function tagRow(){const x=$('tagl').scrollLeft,l=otags;$('tagl').hidden=!l.length;$('tagl').innerHTML=l.map(t=>`<button type="button" data-tg="${esc(t)}" class="b1" aria-label="Remove tag ${esc(t)}">${esc(t)}${TX}</button>`).join('');$('tagl').scrollLeft=x}
+function addTags(){for(const w of $('tagin').value.split(',').map(x=>x.trim()).filter(Boolean)){const t=allTags().find(a=>same(a,w))||w;if(!otags.some(o=>same(o,t)))otags.push(t)}$('tagin').value='';tagRow();tagPop()}
+function tagPop(){const w=$('tagin').value.split(',').pop().trim(),q=w.toLowerCase(),known=[...new Set([...allTags(),...otags])],m=!q?[]:known.filter(t=>t.toLowerCase().includes(q)).sort((a,b)=>b.toLowerCase().startsWith(q)-a.toLowerCase().startsWith(q)||a.localeCompare(b)).slice(0,5);
+ $('tagpop').innerHTML=m.map(t=>{const on=otags.includes(t),n=fits.filter(f=>tags(f).includes(t)).length;return `<button type="button" data-tp="${esc(t)}" ${on?'disabled':''}>${esc(t)}<span class="m">${on?'Already added':n+(n===1?' outfit':' outfits')}</span></button>`}).join('')+(q&&!known.some(t=>same(t,w))?`<button type="button" data-tp="${esc(w)}">Create “${esc(w)}”<span class="m">New tag</span></button>`:'');$('tagpop').hidden=!q}
+$('tagin').oninput=$('tagin').onfocus=tagPop;$('tagw').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('tagw').contains(e.relatedTarget))$('tagpop').hidden=true});
+$('do').addEventListener('click',e=>{if(!$('tagw').contains(e.target))$('tagpop').hidden=true});
+$('tagpop').onclick=e=>{const b=e.target.closest('[data-tp]');if(!b)return;const l=$('tagin').value.split(',');l[l.length-1]=b.dataset.tp;$('tagin').value=l.join(',');addTags();$('tagin').focus()};
+$('tagadd').onclick=()=>{addTags();$('tagin').focus()};$('tagin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addTags()}else if(e.key==='Escape'&&!$('tagpop').hidden){e.preventDefault();$('tagpop').hidden=true}};
+$('tagl').onclick=e=>{const b=e.target.closest('[data-tg]');if(!b)return;otags=otags.filter(x=>x!==b.dataset.tg);tagRow()};
+function openFit(f={},draft){ofit=f.id||null;sel=(draft?.sel||f.items||[]).filter(byId);$('dot').textContent=ofit?'Edit outfit':'Build an outfit';$('oname').value=draft?.name??f.name??'';otags=[...(draft?.tags||tags(f))];$('tagin').value='';$('tagpop').hidden=true;tagRow();$('odel').hidden=!ofit;$('oe').hidden=true;$('pq').value='';pcat=CATS.find(c=>own().some(i=>ty(i).cat===c))||'Tops';picker();if(!$('do').open)$('do').showModal();$('tagl').scrollLeft=$('pchips').scrollLeft=0}
+$('pk').onclick=$('strip').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pick(b.dataset.p)};$('pchips').onclick=e=>{const b=e.target.closest('[data-pc]');if(b){pcat=b.dataset.pc;$('pq').value='';picker()}};
+$('shuf').onclick=()=>{const r=c=>{const l=own().filter(i=>ty(i).cat===c);return l.length?[l[Math.random()*l.length|0].id]:[]},one=r('One-pieces'),tb=[...r('Tops'),...r('Bottoms')];sel=[...(one.length&&(tb.length<2||Math.random()<.3)?one:tb),...r('Shoes'),...(Math.random()<.7?r('Layers'):[]),...(Math.random()<.5?r('Accessories'):[])];picker()};
+$('fo').onsubmit=async e=>{e.preventDefault();if(busy)return;if(sel.length<2){$('oe').textContent='Pick at least two pieces.';$('oe').hidden=false;return}addTags();busy=true;$('osave').disabled=true;const id=ofit||crypto.randomUUID(),d={name:$('oname').value.trim()||'Outfit '+(fits.length+1),occ:'',tags:otags,items:sel};try{await write('outfits/'+id,r=>ofit?r.update(d):r.set({...d,wears:[],created:Date.now()}));$('do').close();say('Outfit saved')}catch(x){$('oe').textContent="That didn't save. Check your connection and try again.";$('oe').hidden=false}busy=false;$('osave').disabled=false};
+$('odel').onclick=()=>{const f=fits.find(x=>x.id===ofit);$('do').close();if(f)remove('outfits',f,f.name)};
+let newer='',checked='',checking=false;
+function version(){$('sver').textContent=!LOCAL?`Version ${VERSION}. This copy updates by itself.`:checking?'Checking…':newer?`Version ${newer} is ready. You have ${VERSION}.`:`Version ${VERSION}. ${checked}`;$('supd').hidden=!LOCAL;$('supd').disabled=checking;$('supd').textContent=newer?`Update to ${newer}`:'Check for updates';$('supd').className=newer?'b1':'';$('sbak').hidden=!LOCAL;$('setl').textContent=newer?'Update':'Settings'}
+async function check(quiet){checking=true;version();try{const v=await LOCAL.latest();newer=v!==VERSION?v:'';checked="You're up to date."}catch{checked=quiet?'':"Couldn't check. Connect to the internet and try again."}checking=false;version()}
+$('slog').innerHTML=LOG.map(([v,d,t])=>`<p style="margin-top:8px"><b>${v}</b>, ${d}</p><p class="m">${t}</p>`).join('');
+$('supd').onclick=async()=>{if(!newer)return check();const v=newer;checking=true;version();$('sver').textContent='Updating…';try{await LOCAL.update(v);location.reload()}catch(e){checking=false;version();say(e?.message==='wait'?'The update is still going live. Try again in a few minutes.':"The update didn't download. Check your connection and try again.")}};
+$('sexp').onclick=()=>LOCAL.backup(day()).then(()=>say('Backup saved to your downloads'),()=>say("The backup didn't save. Try again."));$('simp').onclick=()=>$('sfile').click();
+$('sfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{say(`Backup restored: ${await LOCAL.restore(f)} pieces`)}catch(x){say(x?.message==='format'?"That file isn't a wardrobe backup.":"The backup couldn't be restored. Your phone may be out of space.")}};
+version();
+let conf='';const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const tests=()=>[...items.filter(i=>i.id.startsWith('test-')).map(i=>['items',i]),...fits.filter(f=>f.id.startsWith('test-')).map(f=>['outfits',f])],every=()=>[...items.map(i=>['items',i]),...fits.map(f=>['outfits',f])];
+function options(){const n=cfg.name||'My wardrobe',c=cfg.currency||'£';$('ttl').textContent=n;$('pcur').textContent=c;$('rail').hidden=$('floor').hidden=cfg.rail===false;$('ttl').closest('.top').style.paddingBottom=cfg.rail===false?'20px':'';if(document.activeElement!==$('sname'))$('sname').value=cfg.name||'';$('scur').value=c;$('srail').checked=cfg.rail!==false;['sname','scur','srail'].forEach(i=>$(i).disabled=!ok());
+ if(!ok())return $('dz').innerHTML='';const ph=items.reduce((a,i)=>a+!!i.photo+!!i.back,0),t=tests().length;$('sinfo').textContent=`${pl(items.length,'piece')}, ${pl(fits.length,'outfit')} and ${pl(ph,'photo')} saved.`;
+ const ask=(k,m)=>`<div><p style="font-weight:600">${m}</p><div class="row" style="margin-top:12px"><button class="danger" data-wipe="${k}">Yes, delete</button><button data-conf="">Cancel</button></div></div>`;
+ $('dz').innerHTML=conf==='busy'?'<p class="m">Deleting…</p>':(conf==='test'&&t?ask('test',"Delete the made-up clothes and outfits? Any outfit you built with them will lose those pieces. This can't be undone."):t?'<button data-conf="test">Clear the test clothes</button>':'')+(conf==='all'?ask('all',"Delete every piece, outfit, shopping item and photo? This can't be undone."):items.length||fits.length?'<button class="danger" data-conf="all">Delete everything</button>':'')}
+async function wipe(k){const l=k==='test'?tests():every();conf='busy';options();let n=0;try{for(const [c,o] of l){for(let a=0;;a++)try{await write(c+'/'+o.id,r=>r.delete());break}catch(e){if(a>3||!['resource_exhausted','unavailable'].includes(e?.code))throw e;await new Promise(z=>setTimeout(z,1500*(a+1)))}n++;for(const p of [o.photo,o.back])if(p)await assets?.delete(p).catch(()=>{})}say(k==='test'?'Test clothes cleared':'Everything deleted')}catch(e){say(`Stopped after ${n} of ${l.length}. Check your connection and try again.`)}conf='';render()}
+$('sname').onchange=e=>setCfg({name:e.target.value.trim()});$('scur').onchange=e=>setCfg({currency:e.target.value});$('srail').onchange=e=>setCfg({rail:e.target.checked});
+function dropTag(t){const was=fits.filter(f=>tags(f).includes(t)).map(f=>[f.id,[...tags(f)]]),put=g=>Promise.all(was.map(([id,a])=>write('outfits/'+id,r=>r.update({occ:'',tags:g(a)}))));
+ put(a=>a.filter(x=>x!==t)).then(()=>say(`${t} deleted from ${was.length} outfit${was.length>1?'s':''}`,()=>put(a=>a).catch(fail)),fail)}
+function wearFit(f){const d=day(),on=!wears(f).includes(d),others=new Set(fits.filter(x=>x.id!==f.id&&wears(x).includes(d)).flatMap(x=>x.items));
+ Promise.all([setWear('outfits',f,d,on),...(f.items||[]).map(byId).filter(i=>i&&(on||!others.has(i.id))).map(i=>setWear('items',i,d,on))]).then(()=>say(on?'Logged for every piece in this outfit':"Today's wear removed"),fail)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(b.classList.contains('x'))b.closest('dialog').close();else if(b.classList.contains('add'))openItem();
+ else if(d.i)openItem(byId(d.i));else if(d.conf!=null){conf=d.conf;options()}else if(d.wipe)wipe(d.wipe);else if(d.b){flip.has(d.b)?flip.delete(d.b):flip.add(d.b);wardrobe();document.querySelector(`[data-b="${d.b}"]`)?.focus({preventScroll:true})}
+ else if(d.et){etag=!etag;outfits();$('ochips').scrollLeft=0}else if(d.dt)dropTag(d.dt);
+ else if(d.oc!=null){ocat=!d.oc?[]:ocat.includes(d.oc)?ocat.filter(t=>t!==d.oc):[...ocat,d.oc];outfits()}
+ else if(d.c){cat=d.c;wardrobe()}
+ else if(d.f!=null){const x=$('cf').scrollLeft;cols=!d.f?[]:cols.includes(d.f)?cols.filter(c=>c!==d.f):[...cols,d.f];wardrobe();$('cf').scrollLeft=x;$('cf').querySelector(`[data-f="${d.f}"]`)?.focus({preventScroll:true})}
+ else if(d.w){const i=byId(d.w);setWear('items',i,day(),!wears(i).includes(day())).catch(fail)}
+ else if(d.o)openFit(fits.find(f=>f.id===d.o));else if(d.ow)wearFit(fits.find(f=>f.id===d.ow));
+ else if(d.got){const i=byId(d.got);write('items/'+i.id,r=>r.update({status:'have'})).then(()=>say(nameOf(i)+' moved to your wardrobe',()=>write('items/'+i.id,r=>r.update({status:'need'})).catch(fail)),fail)}
+ else if(b.id==='newfit'||b.id==='newfit2')openFit();else if(d.neu){const N=neu();setCfg({neutrals:N.includes(d.neu)?N.filter(c=>c!==d.neu):[...N,d.neu]})}
+ else if(b.id==='addneed'||b.id==='addneed2')openItem({status:'need'})});
+$('q').oninput=$('sort').onchange=wardrobe;addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+const note=m=>{$('note').textContent=m;$('note').hidden=!m};
+let draft=null;
+const restore=()=>{if(!draft||!ok())return;const d=draft;draft=null;if(d.v)openItem(d.id&&byId(d.id)||{},d.v);else if(d.o)openFit(fits.find(f=>f.id===d.id)||{},d.o)};
+async function start(d){draft=d&&(d.v||d.o)?d:null;route();render();if(LOCAL)check(true);
+ const off=()=>{broken=true;render();note(LOCAL?'This browser is blocking storage, so nothing can be saved. Open the page in a normal Chrome window.':'Your wardrobe can\'t be saved in this view. Open the page in Claude while signed in.')};
+ if(!window.claude?.use)return off();
+ const timer=setTimeout(()=>note("Your wardrobe can't be reached yet. Still trying…"),10000);
+ const dead=()=>{clearTimeout(timer);broken=true;note('The connection to your wardrobe was lost. Close this page and open it again.')};
+ claude.use('assets').then(a=>{assets=a;if($('di').open)shots()},()=>{});
+ db=await claude.use('db').catch(()=>null);if(!db){clearTimeout(timer);return off()}
+ const got=(k,s)=>{if(!s.metadata.fromCache)live[k]=1;if(ok()){clearTimeout(timer);note('')}render();restore()};
+ const list=s=>s.docs.map(x=>({...x.data(),id:x.id}));
+ db.collection('items').onSnapshot(s=>{items=list(s);got('items',s)},dead);
+ db.collection('outfits').onSnapshot(s=>{fits=list(s).sort((a,b)=>(b.created||0)-(a.created||0));got('outfits',s)},dead);
+ db.doc('settings/plan').onSnapshot(s=>{cfg=s.data()||{};got('settings',s)},dead)}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>$('di').open?{id:cur,v:vals()}:$('do').open?{id:ofit,o:{name:$('oname').value,tags:otags,sel}}:{});
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
