@@ -25,9 +25,9 @@ window.claude={use:async n=>{await opened;return n==='db'?db:n==='assets'?assets
 // a backup file can come from anyone, so keep only the fields and types the app expects
 const str=(v,n=500)=>typeof v==='string'?v.slice(0,n):'',list=(v,ok)=>Array.isArray(v)?v.filter(x=>typeof x==='string'&&ok(x)):[],num=v=>typeof v==='number'&&isFinite(v)?v:null,isDay=x=>/^\d{4}-\d\d-\d\d$/.test(x);
 const clean={
-items:d=>({type:str(d.type,20),colour:str(d.colour,20),name:str(d.name,80),shop:str(d.shop,60),size:str(d.size,20),price:num(d.price),prio:num(d.prio)||2,link:str(d.link,2000),notes:str(d.notes),status:d.status==='need'?'need':'have',photo:str(d.photo,80),back:str(d.back,80),wears:list(d.wears,isDay),created:num(d.created)||0}),
+items:d=>({type:str(d.type,20),colour:str(d.colour,20),name:str(d.name,80),shop:str(d.shop,60),size:str(d.size,20),price:num(d.price),prio:num(d.prio)||2,link:str(d.link,2000),notes:str(d.notes),status:d.status==='need'?'need':'have',photo:str(d.photo,80),back:str(d.back,80),...(Array.isArray(d.tags)?{tags:list(d.tags,x=>x.length<61)}:{}),wears:list(d.wears,isDay),created:num(d.created)||0}),
 outfits:d=>({name:str(d.name,80)||'Outfit',occ:str(d.occ,60),...(Array.isArray(d.tags)?{tags:list(d.tags,x=>x.length<61)}:{}),items:list(d.items,()=>true),wears:list(d.wears,isDay),created:num(d.created)||0}),
-settings:d=>({name:str(d.name,40),currency:['£','€','$'].includes(d.currency)?d.currency:'£',rail:d.rail!==false,...(num(d.accent)?{accent:d.accent}:{}),...(Array.isArray(d.neutrals)?{neutrals:list(d.neutrals,()=>true)}:{})})};
+settings:d=>({name:str(d.name,40),currency:['£','€','$'].includes(d.currency)?d.currency:'£',rail:d.rail!==false,...(Array.isArray(d.types)?{types:d.types.filter(t=>t&&/^my-[\w-]{1,16}$/.test(t.id)&&typeof t.name==='string').map(t=>({id:t.id,name:t.name.slice(0,40),cat:str(t.cat,20)}))}:{}),...(num(d.accent)?{accent:d.accent}:{}),...(Array.isArray(d.neutrals)?{neutrals:list(d.neutrals,()=>true)}:{})})};
 const toData=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});
 const toBlob=u=>{const m=/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(u);if(!m)return null;return new Blob([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],{type:m[1]})};
 window.LOCAL={
