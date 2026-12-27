@@ -117,8 +117,8 @@ dialog form{padding:20px;display:grid;gap:16px}label,.lab{font-weight:600;font-s
 
 <script>
 {
-const VERSION='1.4';
-const LOG=[['1.4','27 December 2026','Pieces save straight away and photos finish in the background. Large photos take less memory. Settings has a temporary debug report.'],['1.3','27 December 2026','A new screen for each piece, with a big picture and an Edit button.'],['1.2','27 December 2026','Faster saving: photos are now prepared while you fill in the details.'],['1.1','27 December 2026','More kinds of clothes, a way to add your own kinds, and tags on clothes.'],['1.0','27 December 2026','First version: wardrobe with front and back photos, colours, outfits with tags, shopping list, settings, updates and backups.']];
+const VERSION='1.5';
+const LOG=[['1.5','27 December 2026','Fixed: saving could freeze for up to a minute when the app was open twice.'],['1.4','27 December 2026','Pieces save straight away and photos finish in the background. Large photos take less memory. Settings has a temporary debug report.'],['1.3','27 December 2026','A new screen for each piece, with a big picture and an Edit button.'],['1.2','27 December 2026','Faster saving: photos are now prepared while you fill in the details.'],['1.1','27 December 2026','More kinds of clothes, a way to add your own kinds, and tags on clothes.'],['1.0','27 December 2026','First version: wardrobe with front and back photos, colours, outfits with tags, shopping list, settings, updates and backups.']];
 const LOCAL=window.LOCAL,blobUrl=id=>LOCAL?LOCAL.url(id):'/_blob/'+encodeURIComponent(id); // LOCAL: the GitHub copy, see local.js
 const T0=performance.now();let LOGS=[];try{LOGS=JSON.parse(localStorage.getItem('capsule-wardrobe-debug')||'[]')}catch{}
 const secs=n=>(n/1000).toFixed(2)+'s',dbg=m=>{LOGS.push(new Date().toLocaleTimeString('en-GB')+' '+m);LOGS=LOGS.slice(-120);try{localStorage.setItem('capsule-wardrobe-debug',JSON.stringify(LOGS))}catch{}const e=document.getElementById('dlog');if(e)e.textContent=LOGS.join('\n')};
@@ -179,7 +179,7 @@ const own=()=>items.filter(i=>i.status!=='need'),need=()=>items.filter(i=>i.stat
 
 // one write at a time per document
 const Q={};
-const write=(path,f)=>Q[path]=(Q[path]||Promise.resolve()).catch(()=>{}).then(()=>f(db.doc(path)));
+const write=(path,f)=>Q[path]=(Q[path]||Promise.resolve()).catch(()=>{}).then(async()=>{const w=setTimeout(()=>dbg('storage is busy, another copy of the app may be open'),2000);try{return await f(db.doc(path))}finally{clearTimeout(w)}});
 const say=(m,undo)=>{const t=$('toast');t.hidden=false;t.firstChild.textContent=m;t.lastChild.hidden=!undo;t.lastChild.onclick=()=>{t.hidden=true;undo&&undo()};clearTimeout(say.t);say.t=setTimeout(()=>t.hidden=true,undo?8000:4000)};
 const fail=e=>say(e?.code==='quota_exceeded'?'Storage is full. Delete some photos or pieces first.':"That didn't save. Check your connection and try again.");
 const setWear=(kind,o,d,on)=>{const w=new Set(wears(o));on?w.add(d):w.delete(d);return write(kind+'/'+o.id,r=>r.update({wears:[...w].sort()}))};

@@ -6,11 +6,15 @@ const docs=new Map(),urls=new Map(),subs=new Set(),bus='BroadcastChannel' in sel
 let idb;
 const run=(store,mode,f)=>new Promise((ok,no)=>{const t=idb.transaction(store,mode),q=f(t.objectStore(store));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error?.name==='QuotaExceededError'?{code:'quota_exceeded'}:{code:'unavailable'})});
 const all=async store=>{const [k,v]=await Promise.all([run(store,'readonly',s=>s.getAllKeys()),run(store,'readonly',s=>s.getAll())]);return k.map((x,i)=>[x,v[i]])};
-async function load(){docs.clear();for(const [k,v] of await all('docs'))docs.set(k,v);for(const [k,b] of await all('files'))if(!urls.has(k))urls.set(k,URL.createObjectURL(b))}
+async function load(){const d=await all('docs'),f=await all('files');docs.clear();for(const [k,v] of d)docs.set(k,v);for(const [k,b] of f)if(!urls.has(k))urls.set(k,URL.createObjectURL(b))}
 const opened=new Promise((ok,no)=>{const q=indexedDB.open(NAME,1);q.onupgradeneeded=()=>{q.result.createObjectStore('docs');q.result.createObjectStore('files')};q.onsuccess=()=>{idb=q.result;ok()};q.onerror=()=>no(q.error)}).then(load);
 opened.then(()=>navigator.storage?.persist?.(),()=>{});
 const fire=()=>subs.forEach(f=>f()),changed=()=>{fire();bus?.postMessage(1)};
-if(bus)bus.onmessage=()=>load().then(fire);
+// Another open copy saved something. A copy in the background must not touch the storage: the phone can
+// pause it halfway, and that locks every other copy out for up to a minute. It catches up when it is seen again.
+let stale=false;const refresh=()=>{stale=false;load().then(fire).catch(()=>{stale=true})};
+if(bus)bus.onmessage=()=>{if(document.hidden)stale=true;else refresh()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stale)refresh()});
 const meta={fromCache:false,hasPendingWrites:false},copy=o=>JSON.parse(JSON.stringify(o));
 const snap=p=>({id:p.split('/').pop(),exists:docs.has(p),data:()=>docs.get(p),metadata:meta});
 const put=async(p,d)=>{await run('docs','readwrite',s=>s.put(d,p));docs.set(p,d);changed()};
